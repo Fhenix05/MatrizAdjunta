@@ -9,61 +9,70 @@ public class MatrizAdjunta {
         System.out.print("Ruta del archivo de texto con la matriz: ");
         String path = sc.nextLine().trim();
 
-        System.out.println("[Commit 1] Estructura base lista. Implementación vendrá en commits siguientes.");
+        try {
+            double[][] A = LeerMatriz.readMatrixFromFile(path);
+
+            System.out.println("Matriz leída:");
+            LeerMatriz.printMatrix(A);
+
+            double[][] adj = Matriz.adjugate(A);
+
+            System.out.println("\nMatriz Adjunta:");
+            LeerMatriz.printMatrix(adj);
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
 
         sc.close();
     }
 }
 
-class leerMatriz {
+class LeerMatriz {
 
-    // Lee la matriz desde un archivo
     public static double[][] readMatrixFromFile(String filepath) throws IOException {
         List<String> lines = Files.readAllLines(Paths.get(filepath));
         if (lines.isEmpty()) throw new IllegalArgumentException("Archivo vacío");
 
         List<String> tokens = new ArrayList<>();
         for (String line : lines) {
-            String[] parts = line.trim().split("\s+");
-            for (String p : parts) if (!p.isEmpty()) tokens.add(p);
+            String[] parts = line.trim().split("\\s+");
+            for (String p : parts) 
+                if (!p.isEmpty()) tokens.add(p);
         }
 
         int idx = 0;
-        int n = Integer.parseInt(tokens.get(idx));
-        idx++;
-
+        int n = Integer.parseInt(tokens.get(idx++));
         double[][] M = new double[n][n];
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
+
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
                 M[i][j] = Double.parseDouble(tokens.get(idx++));
-            }
-        }
+
         return M;
     }
 
-    // Matriz menor
     public static double[][] minorMatrix(double[][] A, int r, int c) {
         int n = A.length;
         double[][] M = new double[n - 1][n - 1];
         int mi = 0;
+
         for (int i = 0; i < n; i++) {
             if (i == r) continue;
             int mj = 0;
             for (int j = 0; j < n; j++) {
                 if (j == c) continue;
-                M[mi][mj] = A[i][j];
-                mj++;
+                M[mi][mj++] = A[i][j];
             }
             mi++;
         }
         return M;
     }
 
-    // Determinante recursivo
     public static double determinant(double[][] A) {
         int n = A.length;
         if (n == 1) return A[0][0];
-        if (n == 2) return A[0][0]*A[1][1] - A[0][1]*A[1][0];
+        if (n == 2) return A[0][0] * A[1][1] - A[0][1] * A[1][0];
 
         double det = 0.0;
         for (int j = 0; j < n; j++) {
@@ -73,7 +82,6 @@ class leerMatriz {
         return det;
     }
 
-    // Imprimir matriz
     public static void printMatrix(double[][] M) {
         for (double[] row : M) {
             for (double v : row) System.out.printf("%10.4f", v);
@@ -82,3 +90,30 @@ class leerMatriz {
     }
 }
 
+class Matriz {
+
+    public static double[][] transpose(double[][] M) {
+        int n = M.length;
+        double[][] T = new double[n][n];
+
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                T[j][i] = M[i][j];
+
+        return T;
+    }
+
+    public static double[][] adjugate(double[][] A) {
+        int n = A.length;
+        double[][] cof = new double[n][n];
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                double[][] minor = LeerMatriz.minorMatrix(A, i, j);
+                double detMinor = LeerMatriz.determinant(minor);
+                cof[i][j] = Math.pow(-1, i + j) * detMinor;
+            }
+        }
+        return transpose(cof);
+    }
+}
